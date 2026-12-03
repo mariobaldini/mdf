@@ -51,7 +51,7 @@ These tests require PyYAML (`python3-pyyaml` on Fedora or `python3-yaml` on Ubun
 `make test-dnf-repo` requires Fedora 44, RPM build/signing tools, `createrepo_c`, GnuPG, and DNF5.
 Run it as root in a disposable container for the complete DNF transaction tests.
 It uses temporary keys and an isolated installation root, with package downloads from a local HTTP server.
-The cases cover signed installation, updates, invalid signatures, unsigned packages, release selection, checksums, and missing signing credentials.
+The cases cover signed installation and updates on each served Fedora release, invalid signatures, unsigned packages, release selection, checksums, and missing signing credentials.
 See the [release process](../docs/release-process.md#validation) for the container command.
 
 The release jobs also install the native package in their disposable containers.

@@ -13,7 +13,7 @@ It includes a table of contents, a minimap, themes, and automatic reload.
 
 ## Install
 
-On Fedora 44 x86_64, add the signed DNF repository and install MDF:
+On Fedora 44 or 45 x86_64, add the signed DNF repository and install MDF:
 
 ```sh
 sudo dnf install dnf5-plugins
@@ -32,14 +32,14 @@ sudo dnf update
 ```
 
 For an immediate MDF update, run `sudo dnf --refresh update mdf`.
-This repository supports Fedora 44 on x86_64.
+This repository supports Fedora 44 and 45 on x86_64.
 
 You can also download the RPM or DEB package from the [Releases page](https://github.com/mariobaldini/mdf/releases/latest).
 From the download folder, run the command for your system:
 
 | System | Install | Remove |
 | --- | --- | --- |
-| Fedora 44 | `sudo dnf install ./mdf-*.x86_64.rpm` | `sudo dnf remove mdf` |
+| Fedora 44 or 45 | `sudo dnf install ./mdf-*.x86_64.rpm` | `sudo dnf remove mdf` |
 | Ubuntu 26.04 | `sudo apt install ./mdf_*_amd64.deb` | `sudo apt remove mdf` |
 
 The package adds Markdown FAST to **Open With** for Markdown files.

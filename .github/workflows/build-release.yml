@@ -183,9 +183,11 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      pages_url: ${{ steps.pages.outputs.base_url }}
     steps:
       - name: Install repository tools
-        run: dnf install -y git gh python3 rpm-sign createrepo_c gnupg2 dnf5-plugins curl diffutils
+        run: dnf install -y git gh python3 rpm-sign createrepo_c gnupg2
 
       - uses: actions/checkout@v7
         with:
@@ -214,9 +216,29 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
+  dnf-install:
+    name: Fedora ${{ matrix.release }} DNF installation
+    needs: dnf-repository
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ['44', '45']
+    container:
+      image: fedora:${{ matrix.release }}
+    timeout-minutes: 20
+    steps:
+      - name: Install repository tools
+        run: dnf install -y git dnf5-plugins curl diffutils
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
       - name: Check public installation without GitHub credentials
         env:
-          MDF_PAGES_URL: ${{ steps.pages.outputs.base_url }}
+          MDF_PAGES_URL: ${{ needs.dnf-repository.outputs.pages_url }}
         run: |
           curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 5 \
             "$MDF_PAGES_URL/RPM-GPG-KEY-mdf" --output /tmp/mdf-public-key

@@ -190,6 +190,19 @@ printf '%s\\n' '{revision}' > "%{{buildroot}}/usr/share/mdf-repository-test/revi
                                                 'https://github.com/owner/project/releases/download/', output, key)
                 self.assertFalse(output.exists())
 
+    def test_snapshot_signs_metadata_for_every_fedora_release_without_packages(self):
+        output = self.case / 'site'
+        with REPOSITORY.signing_key(self.keys[0][0]) as key:
+            REPOSITORY.build_repository(self.fixture_rpms[10], f'v{VERSION}-10', 'https://example.invalid/mdf',
+                                        'https://github.com/owner/project/releases/download/', output, key)
+            for release in REPOSITORY.FEDORA_RELEASES:
+                with self.subTest(release=release):
+                    repodata = output / f'rpm/fedora/{release}/x86_64/repodata'
+                    REPOSITORY.run('gpg', '--batch', '--verify', str(repodata / 'repomd.xml.asc'),
+                                   str(repodata / 'repomd.xml'), env=key.env)
+        self.assertEqual({path.name for path in (output / 'rpm/fedora').iterdir()}, set(REPOSITORY.FEDORA_RELEASES))
+        self.assertFalse(list(output.rglob('*.rpm')))
+
     def test_github_digest_mismatch_produces_no_snapshot(self):
         rpm = self.fixture_rpms[10]
         tag = f'v{VERSION}-10'
@@ -216,14 +229,17 @@ printf '%s\\n' '{revision}' > "%{{buildroot}}/usr/share/mdf-repository-test/revi
         self.addCleanup(server.shutdown)
         base = f'http://127.0.0.1:{server.server_port}'
         site_url, download_base = base + '/site', base + '/releases/download/'
-        installroot = self.case / 'installroot'
-        repos = self.case / 'repos'
-        repos.mkdir()
-        command = ['dnf', '-y', '--installroot=' + str(installroot), '--releasever=44',
-                   '--setopt=reposdir=' + str(repos), '--setopt=logdir=' + str(self.case / 'logs'),
-                   '--setopt=cachedir=' + str(self.case / 'cache')]
+        first = REPOSITORY.FEDORA_RELEASES[0]
 
-        def dnf(*args, succeeds=True):
+        def release_root(release):
+            return self.case / f'fedora-{release}'
+
+        def dnf(*args, release=first, succeeds=True):
+            root = release_root(release)
+            (root / 'repos').mkdir(parents=True, exist_ok=True)
+            command = ['dnf', '-y', '--installroot=' + str(root / 'installroot'), '--releasever=' + release,
+                       '--setopt=reposdir=' + str(root / 'repos'), '--setopt=logdir=' + str(root / 'logs'),
+                       '--setopt=cachedir=' + str(root / 'cache')]
             result = subprocess.run([*command, *args], capture_output=True, text=True)
             if succeeds:
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -245,8 +261,9 @@ printf '%s\\n' '{revision}' > "%{{buildroot}}/usr/share/mdf-repository-test/revi
                 shutil.rmtree(web / 'site')
             shutil.copytree(output, web / 'site')
 
-        def installed_revision():
-            return REPOSITORY.run('rpm', '--root', str(installroot), '-q', '--queryformat', '%{RELEASE}', 'mdf').decode()
+        def installed_revision(release=first):
+            return REPOSITORY.run('rpm', '--root', str(release_root(release) / 'installroot'), '-q',
+                                  '--queryformat', '%{RELEASE}', 'mdf').decode()
 
         with REPOSITORY.signing_key(self.keys[0][0]) as key:
             publish(9, key)
@@ -256,20 +273,24 @@ printf '%s\\n' '{revision}' > "%{{buildroot}}/usr/share/mdf-repository-test/revi
             self.assertEqual(config['mdf']['repo_gpgcheck'], '1')
             self.assertEqual(config['mdf']['metadata_expire'], '1h')
             self.assertEqual(config['mdf']['baseurl'], site_url + '/rpm/fedora/$releasever/$basearch/')
-            dnf('config-manager', 'addrepo', '--from-repofile=' + site_url + '/mdf.repo')
-            dnf('--refresh', 'install', 'mdf')
-            self.assertEqual(installed_revision(), '9')
+            for release in REPOSITORY.FEDORA_RELEASES:
+                with self.subTest(release=release):
+                    dnf('config-manager', 'addrepo', '--from-repofile=' + site_url + '/mdf.repo', release=release)
+                    dnf('--refresh', 'install', 'mdf', release=release)
+                    self.assertEqual(installed_revision(release), '9')
             publish(10, key)
-            dnf('--refresh', 'update', 'mdf')
-            self.assertEqual(installed_revision(), '10')
+            for release in REPOSITORY.FEDORA_RELEASES:
+                with self.subTest(release=release):
+                    dnf('--refresh', 'update', 'mdf', release=release)
+                    self.assertEqual(installed_revision(release), '10')
 
-            signature = web / 'site/rpm/fedora/44/x86_64/repodata/repomd.xml.asc'
+            signature = web / f'site/rpm/fedora/{first}/x86_64/repodata/repomd.xml.asc'
             signature.write_text('invalid metadata signature\n')
             dnf('--refresh', 'makecache', succeeds=False)
             self.assertEqual(installed_revision(), '10')
 
             # A valid metadata signature cannot authorize an unsigned or foreign RPM.
-            repo = web / 'site/rpm/fedora/44/x86_64'
+            repo = web / f'site/rpm/fedora/{first}/x86_64'
             tag = f'v{VERSION}-11'
             package_dir = repo / tag
             package_dir.mkdir()

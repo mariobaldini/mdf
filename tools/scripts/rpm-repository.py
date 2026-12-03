@@ -20,6 +20,7 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_KEY = ROOT / 'tools/RPM-GPG-KEY-mdf'
+FEDORA_RELEASES = ('44', '45')
 TAG = re.compile(r'v([0-9]+)\.([0-9]+)\.([0-9]+)(?:-([1-9][0-9]*))?')
 
 
@@ -212,13 +213,14 @@ def build_repository(rpm, tag, site_url, download_base, output, key):
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.dnf-stage-', dir=output.parent) as temporary:
         site = Path(temporary) / 'site'
-        repo = site / 'rpm/fedora/44/x86_64'
-        packages = repo / tag
-        packages.mkdir(parents=True)
-        shutil.copy2(rpm, packages / rpm.name)
-        run('createrepo_c', '--checksum', 'sha256', '--baseurl', download_base.rstrip('/') + '/', str(repo))
-        key.sign_metadata(repo / 'repodata/repomd.xml')
-        shutil.rmtree(packages)
+        for release in FEDORA_RELEASES:
+            repo = site / f'rpm/fedora/{release}/x86_64'
+            packages = repo / tag
+            packages.mkdir(parents=True)
+            shutil.copy2(rpm, packages / rpm.name)
+            run('createrepo_c', '--checksum', 'sha256', '--baseurl', download_base.rstrip('/') + '/', str(repo))
+            key.sign_metadata(repo / 'repodata/repomd.xml')
+            shutil.rmtree(packages)
         shutil.copyfile(key.public_key, site / 'RPM-GPG-KEY-mdf')
         site_url = site_url.rstrip('/')
         (site / 'mdf.repo').write_text(
@@ -228,7 +230,7 @@ def build_repository(rpm, tag, site_url, download_base, output, key):
             'enabled=1\ngpgcheck=1\nrepo_gpgcheck=1\nmetadata_expire=1h\n')
         (site / 'index.html').write_text(
             '<!doctype html><html lang="en"><meta charset="utf-8"><title>Markdown FAST RPM repository</title>'
-            '<h1>Markdown FAST</h1><p>Signed packages for Fedora 44, x86_64.</p>'
+            f'<h1>Markdown FAST</h1><p>Signed packages for Fedora {" and ".join(FEDORA_RELEASES)}, x86_64.</p>'
             '<p><a href="mdf.repo">DNF repository configuration</a> · '
             '<a href="RPM-GPG-KEY-mdf">Public signing key</a></p>'
             f'<p>Signing key fingerprint: <code>{html.escape(key.fingerprint)}</code></p>'

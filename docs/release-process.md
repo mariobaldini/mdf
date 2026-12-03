@@ -42,8 +42,9 @@ The newest version wins regardless of build completion order.
 
 ## DNF repository and signing key
 
-The repository supports Fedora 44 x86_64 at `https://mariobaldini.github.io/mdf/`.
-Pages serves `mdf.repo`, `RPM-GPG-KEY-mdf`, and `rpm/fedora/44/x86_64/repodata/`.
+The repository supports Fedora 44 and 45 x86_64 at `https://mariobaldini.github.io/mdf/`.
+Pages serves `mdf.repo`, `RPM-GPG-KEY-mdf`, and `rpm/fedora/<release>/x86_64/repodata/` for each release.
+Every release tree lists the same signed RPM. `FEDORA_RELEASES` in `tools/scripts/rpm-repository.py` sets the releases.
 RPM downloads use exact public GitHub Release URLs and require no GitHub authentication.
 The generated configuration checks package and metadata signatures, uses `$releasever/$basearch`, and expires metadata after one hour.
 
@@ -74,7 +75,7 @@ See GitHub's [custom Pages workflow instructions](https://docs.github.com/en/pag
 Repository deployments run one at a time and select published releases after starting.
 Generation verifies the downloaded digest, trusted signature, and package version before signing `repomd.xml`.
 Missing credentials, incorrect passphrases, or mismatched keys stop publication.
-Generation failures preserve the previous deployment. A post-deployment check installs through DNF without GitHub credentials.
+Generation failures preserve the previous deployment. A post-deployment check installs through DNF without GitHub credentials on each supported Fedora release.
 
 ## Validation
 

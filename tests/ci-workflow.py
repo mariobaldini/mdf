@@ -18,6 +18,9 @@ WORKFLOW = yaml.load((ROOT / '.github/workflows/build-release.yml').read_text(),
 SPEC = importlib.util.spec_from_file_location('assemble_release', ROOT / 'tools/scripts/assemble-release.py')
 ASSEMBLER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(ASSEMBLER)
+REPOSITORY_SPEC = importlib.util.spec_from_file_location('rpm_repository', ROOT / 'tools/scripts/rpm-repository.py')
+REPOSITORY = importlib.util.module_from_spec(REPOSITORY_SPEC)
+REPOSITORY_SPEC.loader.exec_module(REPOSITORY)
 
 
 def enabled(entry, event, ref, build='success', release='success', distro='fedora'):
@@ -63,7 +66,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn('continue-on-error', build)
         for result in ('failure', 'cancelled', 'skipped'):
             self.assertFalse(enabled(WORKFLOW['jobs']['release'], 'push', 'refs/heads/main', result))
-        self.assertEqual(set(WORKFLOW['jobs']), {'build', 'release', 'dnf-repository'})
+        self.assertEqual(set(WORKFLOW['jobs']), {'build', 'release', 'dnf-repository', 'dnf-install'})
         for result in ('failure', 'cancelled', 'skipped'):
             self.assertFalse(enabled(WORKFLOW['jobs']['dnf-repository'], 'push', 'refs/heads/main', release=result))
 
@@ -101,8 +104,19 @@ class WorkflowTests(unittest.TestCase):
             self.assertFalse(enabled(test, event, ref, distro='ubuntu'))
         self.assertNotIn('env', test)
         self.assertNotIn('RELEASE_TAG', WORKFLOW['jobs']['dnf-repository'].get('env', {}))
-        self.assertNotIn('GH_TOKEN', steps[-1].get('env', {}))
-        self.assertIn('dnf -y --refresh install mdf', steps[-1]['run'])
+
+    def test_every_fedora_release_installs_from_the_deployed_repository(self):
+        install = WORKFLOW['jobs']['dnf-install']
+        self.assertEqual(install['needs'], 'dnf-repository')
+        self.assertNotIn('if', install)
+        self.assertNotIn('permissions', install)
+        self.assertEqual(install['strategy']['matrix']['release'], list(REPOSITORY.FEDORA_RELEASES))
+        self.assertEqual(install['container']['image'], 'fedora:${{ matrix.release }}')
+        self.assertEqual(WORKFLOW['jobs']['dnf-repository']['outputs'],
+                         {'pages_url': '${{ steps.pages.outputs.base_url }}'})
+        check = install['steps'][-1]
+        self.assertEqual(check['env'], {'MDF_PAGES_URL': '${{ needs.dnf-repository.outputs.pages_url }}'})
+        self.assertIn('dnf -y --refresh install mdf', check['run'])
 
     def test_container_trust_allows_checkout_and_nested_submodules_only(self):
         steps = WORKFLOW['jobs']['build']['steps']
