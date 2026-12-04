@@ -31,6 +31,7 @@ Normal system updates include new MDF releases:
 sudo dnf update
 ```
 
+DNF checks for new MDF releases every 14 days.
 For an immediate MDF update, run `sudo dnf --refresh update mdf`.
 This repository supports Fedora 44 and 45 on x86_64.
 
@@ -95,7 +96,7 @@ make build
 make install
 ```
 
-The setup script supports Fedora 44 and Ubuntu 26.04.
+The setup script supports Fedora 45 and Ubuntu 26.04.
 It installs dependencies and the compiler version in [.zig-version](.zig-version).
 The default build mode is Debug.
 The executable is in `build/bin/`.
@@ -110,7 +111,7 @@ make container-build
 make container-test
 ```
 
-`make container-<target>` builds a Fedora 44 image with the setup packages and the Zig version in [.zig-version](.zig-version).
+`make container-<target>` builds a Fedora 45 image with the setup packages and the Zig version in [.zig-version](.zig-version).
 Then it runs `make <target>` in that image as your user, with the checkout at its host path, so the output goes to `build/` as usual.
 Set `MDF_CONTAINER_DISTRO=ubuntu` for Ubuntu 26.04, or `MDF_CONTAINER_ENGINE=podman` to use Podman when Docker is also installed.
 CI prepares its Fedora and Ubuntu jobs with the same script, [tools/container/provision.sh](tools/container/provision.sh).
@@ -140,7 +141,7 @@ The CLI, About dialog, and profiler read this version through the build.
 | `make tests` | Run the tests without a graphical session. |
 | `make test-gui OPTIMIZE=ReleaseFast` | Run GUI tests in a private Wayland compositor. |
 | `make release` | Build the optimized executable, RPM, and DEB packages. |
-| `make test-dnf-repo` | Test RPM signatures and DNF installation and upgrades on Fedora 44. |
+| `make test-dnf-repo` | Test RPM signatures and DNF installation and upgrades on Fedora 45. |
 
 GitHub Actions runs independent builds and tests on Fedora and Ubuntu.
 Successful `main` builds publish RPM and DEB packages.

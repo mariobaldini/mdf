@@ -1,5 +1,5 @@
 #!/bin/sh
-# Provision a fresh Fedora 44 or Ubuntu 26.04 container as root: the build image and the CI jobs both run this.
+# Provision a fresh Fedora 45 or Ubuntu 26.04 container as root: the build image and the CI jobs both run this.
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 export DEBIAN_FRONTEND=noninteractive

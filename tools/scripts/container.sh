@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run make targets in the Fedora 44 or Ubuntu 26.04 build container with the pinned Zig, as the calling user.
+# Run make targets in the Fedora 45 or Ubuntu 26.04 build container with the pinned Zig, as the calling user.
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 engine=${MDF_CONTAINER_ENGINE:-}
@@ -9,13 +9,13 @@ if [ -z "$engine" ]; then
     elif command -v podman >/dev/null 2>&1; then
         engine=podman
     else
-        printf '%s\n' 'Container builds require Docker or Podman. Fedora 44: sudo dnf install podman' >&2
+        printf '%s\n' 'Container builds require Docker or Podman. Fedora 45: sudo dnf install podman' >&2
         exit 1
     fi
 fi
 distro=${MDF_CONTAINER_DISTRO:-fedora}
 case "$distro" in
-    fedora) base=fedora:44 ;;
+    fedora) base=fedora:45 ;;
     ubuntu) base=ubuntu:26.04 ;;
     *)
         printf 'Unsupported MDF_CONTAINER_DISTRO: %s. Use fedora or ubuntu.\n' "$distro" >&2

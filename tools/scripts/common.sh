@@ -18,20 +18,20 @@ fi
 check_tools() {
     mdf_errors=0
     if ! command -v make >/dev/null 2>&1; then
-        printf '%s\n' 'Missing GNU Make. Fedora 44: sudo dnf install make' >&2
+        printf '%s\n' 'Missing GNU Make. Fedora 45: sudo dnf install make' >&2
         mdf_errors=1
     elif ! make --version | head -n 1 | grep -q 'GNU Make'; then
-        printf '%s\n' 'GNU Make is required. Fedora 44: sudo dnf install make' >&2
+        printf '%s\n' 'GNU Make is required. Fedora 45: sudo dnf install make' >&2
         mdf_errors=1
     fi
     if ! command -v "$ZIG" >/dev/null 2>&1; then
-        printf 'Missing Zig %s (%s). Fedora 44: sudo dnf install zig\n' "$MDF_ZIG_VERSION" "$ZIG" >&2
+        printf 'Missing Zig %s (%s). Fedora 45: sudo dnf install zig\n' "$MDF_ZIG_VERSION" "$ZIG" >&2
         mdf_errors=1
     else
         mdf_actual=$("$ZIG" version 2>/dev/null || true)
         if [ "$mdf_actual" != "$MDF_ZIG_VERSION" ]; then
             printf 'Zig %s is required. Found: %s.\n' "$MDF_ZIG_VERSION" "${mdf_actual:-unusable compiler}" >&2
-            printf 'Fedora 44: sudo dnf install zig-%s\n' "$MDF_ZIG_VERSION" >&2
+            printf 'Fedora 45: sudo dnf install zig-%s\n' "$MDF_ZIG_VERSION" >&2
             printf 'Or use the official toolchain: make setup ZIG=/path/to/zig\n' >&2
             mdf_errors=1
         fi

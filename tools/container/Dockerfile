@@ -1,4 +1,4 @@
-ARG BASE=fedora:44
+ARG BASE=fedora:45
 FROM ${BASE}
 
 COPY .zig-version /usr/local/src/mdf/.zig-version

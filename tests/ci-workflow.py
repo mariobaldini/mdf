@@ -62,7 +62,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(build['strategy']['fail-fast'], 'false')
         matrix = build['strategy']['matrix']['include']
         self.assertEqual({row['distro']: row['image'] for row in matrix},
-                         {'fedora': 'fedora:44', 'ubuntu': 'ubuntu:26.04'})
+                         {'fedora': 'fedora:45', 'ubuntu': 'ubuntu:26.04'})
         self.assertNotIn('continue-on-error', build)
         for result in ('failure', 'cancelled', 'skipped'):
             self.assertFalse(enabled(WORKFLOW['jobs']['release'], 'push', 'refs/heads/main', result))

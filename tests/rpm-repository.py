@@ -219,7 +219,7 @@ printf '%s\\n' '{revision}' > "%{{buildroot}}/usr/share/mdf-repository-test/revi
                                                self.case / 'site', self.keys[0][0])
         self.assertFalse((self.case / 'site').exists())
 
-    @unittest.skipUnless(os.geteuid() == 0, 'Run inside a disposable Fedora 44 container for DNF transactions')
+    @unittest.skipUnless(os.geteuid() == 0, 'Run inside a disposable Fedora 45 container for DNF transactions')
     def test_dnf_add_install_upgrade_and_signature_rejections_over_http(self):
         web = self.case / 'web'
         web.mkdir()
@@ -271,7 +271,7 @@ printf '%s\\n' '{revision}' > "%{{buildroot}}/usr/share/mdf-repository-test/revi
             config.read(web / 'site/mdf.repo')
             self.assertEqual(config['mdf']['gpgcheck'], '1')
             self.assertEqual(config['mdf']['repo_gpgcheck'], '1')
-            self.assertEqual(config['mdf']['metadata_expire'], '1h')
+            self.assertEqual(config['mdf']['metadata_expire'], '14d')
             self.assertEqual(config['mdf']['baseurl'], site_url + '/rpm/fedora/$releasever/$basearch/')
             for release in REPOSITORY.FEDORA_RELEASES:
                 with self.subTest(release=release):
@@ -308,5 +308,5 @@ printf '%s\\n' '{revision}' > "%{{buildroot}}/usr/share/mdf-repository-test/revi
 if __name__ == '__main__':
     for tool in ('rpmbuild', 'rpmkeys', 'rpmsign', 'rpm2cpio', 'createrepo_c', 'gpg', 'gpgconf', 'dnf'):
         if not shutil.which(tool):
-            raise SystemExit(f'{tool} is required. Run these tests in Fedora 44 with the repository tools installed.')
+            raise SystemExit(f'{tool} is required. Run these tests in Fedora 45 with the repository tools installed.')
     unittest.main(verbosity=2)

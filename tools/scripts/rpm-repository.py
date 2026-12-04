@@ -227,7 +227,7 @@ def build_repository(rpm, tag, site_url, download_base, output, key):
             '[mdf]\nname=Markdown FAST\n'
             f'baseurl={site_url}/rpm/fedora/$releasever/$basearch/\n'
             f'gpgkey={site_url}/RPM-GPG-KEY-mdf\n'
-            'enabled=1\ngpgcheck=1\nrepo_gpgcheck=1\nmetadata_expire=1h\n')
+            'enabled=1\ngpgcheck=1\nrepo_gpgcheck=1\nmetadata_expire=14d\n')
         (site / 'index.html').write_text(
             '<!doctype html><html lang="en"><meta charset="utf-8"><title>Markdown FAST RPM repository</title>'
             f'<h1>Markdown FAST</h1><p>Signed packages for Fedora {" and ".join(FEDORA_RELEASES)}, x86_64.</p>'

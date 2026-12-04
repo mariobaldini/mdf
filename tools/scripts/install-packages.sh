@@ -1,15 +1,15 @@
 #!/bin/sh
-# Install the Fedora 44 or Ubuntu 26.04 system packages that setup and the build container need.
+# Install the Fedora 45 or Ubuntu 26.04 system packages that setup and the build container need.
 set -eu
 MDF_REFERENCE=${MDF_REFERENCE:-1}
 MDF_RELEASE_TOOLS=${MDF_RELEASE_TOOLS:-0}
 if [ ! -r /etc/os-release ]; then
-    printf '%s\n' 'Automatic setup requires Fedora 44 or Ubuntu 26.04.' >&2
+    printf '%s\n' 'Automatic setup requires Fedora 45 or Ubuntu 26.04.' >&2
     exit 1
 fi
 . /etc/os-release
 case "$ID:$VERSION_ID" in
-    fedora:44)
+    fedora:45)
         mdf_package_manager=dnf
         mdf_packages='make ca-certificates pkgconf-pkg-config binutils python3 python3-pyyaml git git-lfs sudo coreutils curl tar xz rpm-build dpkg cpio strace desktop-file-utils shared-mime-info pango-devel fontconfig-devel wayland-devel wayland-protocols-devel libxkbcommon-devel weston weston-devel'
         if [ "$MDF_REFERENCE" = 1 ]; then
@@ -27,7 +27,7 @@ case "$ID:$VERSION_ID" in
         fi
         ;;
     *)
-        printf 'Automatic setup supports Fedora 44 and Ubuntu 26.04. Install GNU Make, Zig %s, and CA certificates manually.\n' \
+        printf 'Automatic setup supports Fedora 45 and Ubuntu 26.04. Install GNU Make, Zig %s, and CA certificates manually.\n' \
             "$(cat "$(dirname -- "$0")/../../.zig-version")" >&2
         exit 1
         ;;

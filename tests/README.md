@@ -5,7 +5,7 @@ The suite builds the ReleaseFast executable and checks the core in Debug, Releas
 The launcher checks apply the strict production startup requirements to that optimized executable.
 It also runs native JSON, image, asynchronous keyboard, and system-font checks, renderer checks, and Python and shell regression tests.
 GUI and visual comparisons remain separate: use `make test-gui` or `make test-render`.
-Production GUI tests support Weston 14 on Ubuntu 26.04 and Weston 15 on Fedora 44.
+Production GUI tests support Weston 14 on Ubuntu 26.04 and Weston 15 on Fedora 45.
 The GUI suite also checks word-metric reuse against real FLTK fonts, bounded cache size,
 font invalidation, and retained painting metrics in `text-layout.hpp`.
 It covers styled words, decomposed accents, selection byte positions, color changes, TOC cache reuse, and details scroll anchors.
@@ -48,7 +48,7 @@ It covers checkout ownership, the two-build publication gate, package-only relea
 It also checks RPM signing before release upload and the separate Pages deployment gate.
 These tests require PyYAML (`python3-pyyaml` on Fedora or `python3-yaml` on Ubuntu), which `make setup` installs.
 
-`make test-dnf-repo` requires Fedora 44, RPM build/signing tools, `createrepo_c`, GnuPG, and DNF5.
+`make test-dnf-repo` requires Fedora 45, RPM build/signing tools, `createrepo_c`, GnuPG, and DNF5.
 Run it as root in a disposable container for the complete DNF transaction tests.
 It uses temporary keys and an isolated installation root, with package downloads from a local HTTP server.
 The cases cover signed installation and updates on each served Fedora release, invalid signatures, unsigned packages, release selection, checksums, and missing signing credentials.

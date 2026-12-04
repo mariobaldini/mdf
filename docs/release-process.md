@@ -10,7 +10,7 @@ Builds and tests alone do not need a version increase.
 
 | Command | Purpose |
 | --- | --- |
-| `make setup` | Install Fedora 44/Ubuntu 26.04 requirements and fetch pinned compiler/dependency sources. |
+| `make setup` | Install Fedora 45/Ubuntu 26.04 requirements and fetch pinned compiler/dependency sources. |
 | `make build` | Build offline in Debug mode. `OPTIMIZE=ReleaseFast` selects release optimization. |
 | `make tests` | Run the non-GUI suite, including Debug, ReleaseSafe, and ReleaseFast core tests. |
 | `make test-gui OPTIMIZE=ReleaseFast` | Run production GUI tests in isolated Weston. |
@@ -24,7 +24,7 @@ Packages install the single executable at `/usr/bin/mdf` and add Markdown Open W
 
 ## GitHub publication
 
-The workflow builds and tests Fedora 44 and Ubuntu 26.04 independently.
+The workflow builds and tests Fedora 45 and Ubuntu 26.04 independently.
 Fedora also runs signed-repository transaction tests with temporary keys.
 Pushes run on `main` and version tags; PRs into `main` build and test but do not publish artifacts. Successful pushes to `main` or version tags can publish after both builds pass.
 
@@ -46,7 +46,7 @@ The repository supports Fedora 44 and 45 x86_64 at `https://mariobaldini.github.
 Pages serves `mdf.repo`, `RPM-GPG-KEY-mdf`, and `rpm/fedora/<release>/x86_64/repodata/` for each release.
 Every release tree lists the same signed RPM. `FEDORA_RELEASES` in `tools/scripts/rpm-repository.py` sets the releases.
 RPM downloads use exact public GitHub Release URLs and require no GitHub authentication.
-The generated configuration checks package and metadata signatures, uses `$releasever/$basearch`, and expires metadata after one hour.
+The generated configuration checks package and metadata signatures, uses `$releasever/$basearch`, and expires metadata after 14 days.
 
 The dedicated RSA 4096 signing key has no automatic expiration.
 Its public key is [tools/RPM-GPG-KEY-mdf](../tools/RPM-GPG-KEY-mdf).
@@ -80,11 +80,11 @@ Generation failures preserve the previous deployment. A post-deployment check in
 ## Validation
 
 Run `make test-workflow test-install` for release gates, draft retries, version ordering, and installer integrity.
-Run repository tests as root in a disposable Fedora 44 container:
+Run repository tests as root in a disposable Fedora 45 container:
 
 ```sh
 podman run --rm --security-opt label=disable -v "$PWD:/workspace:ro" -w /workspace \
-  registry.fedoraproject.org/fedora:44 bash -c \
+  registry.fedoraproject.org/fedora:45 bash -c \
   'dnf install -y make python3 rpm-build rpm-sign createrepo_c gnupg2 dnf5-plugins && make test-dnf-repo'
 ```
 

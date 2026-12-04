@@ -214,7 +214,7 @@ sed 's/Docker version 29.0.0/podman version 5.0.0/' "$scratch/bin/docker" > "$sc
 chmod +x "$scratch/bin/docker" "$scratch/bin/podman"
 : > "$MDF_TEST_LOG"
 run container-test-gui OPTIMIZE=ReleaseFast || { cat "$scratch/output" >&2;exit 1; }
-grep -q -- "^engine build --build-arg BASE=fedora:44 --build-arg MDF_UID=$(id -u) --build-arg MDF_GID=$(id -g) --tag mdf-build:fedora-zig$(cat "$root/.zig-version") --file $scratch/project/tools/container/Dockerfile $scratch/project$" "$MDF_TEST_LOG"
+grep -q -- "^engine build --build-arg BASE=fedora:45 --build-arg MDF_UID=$(id -u) --build-arg MDF_GID=$(id -g) --tag mdf-build:fedora-zig$(cat "$root/.zig-version") --file $scratch/project/tools/container/Dockerfile $scratch/project$" "$MDF_TEST_LOG"
 grep -q -- "^engine run .* --volume $scratch/project:$scratch/project --workdir $scratch/project mdf-build:fedora-zig.* make test-gui OPTIMIZE=ReleaseFast$" "$MDF_TEST_LOG"
 if grep -q -- '--userns' "$MDF_TEST_LOG";then cat "$MDF_TEST_LOG" >&2;exit 1;fi
 if grep -q '^zig \|^python3 \|^cmake ' "$MDF_TEST_LOG";then cat "$MDF_TEST_LOG" >&2;exit 1;fi
